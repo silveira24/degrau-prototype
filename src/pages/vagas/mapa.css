@@ -1,0 +1,166 @@
+/* Mapa de vagas (E6): estilos que o Leaflet precisa fora do Tailwind (pins em divIcon, popup). DESIGN.md §5. */
+
+.mapa-vagas .leaflet-container {
+  font-family: var(--font-sans, "Hind", ui-sans-serif, system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 24px;
+  background: var(--subtle, #EFEFEF);
+}
+
+.mapa-vagas .leaflet-container:focus-visible,
+.mapa-vagas .leaflet-marker-icon:focus-visible,
+.mapa-vagas .leaflet-bar a:focus-visible,
+.mapa-vagas .leaflet-popup-close-button:focus-visible {
+  outline: 2px solid var(--imd-blue-dark);
+  outline-offset: 2px;
+}
+
+/* Atribuição do OpenStreetMap sempre visível e legível */
+.mapa-vagas .leaflet-control-attribution {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--foreground);
+  background: rgb(255 255 255 / 0.9);
+}
+.mapa-vagas .leaflet-control-attribution a {
+  color: var(--imd-blue-dark);
+}
+
+/* Botões de zoom com alvo de 40px */
+.mapa-vagas .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  color: var(--foreground);
+}
+
+/* divIcon sem o quadrado branco padrão */
+.pin-marcador {
+  background: none;
+  border: 0;
+}
+
+/* Pin de vaga */
+.pin-vaga {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 40px;
+}
+.pin-gota {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 100%;
+  transition: transform 150ms ease;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+}
+.pin-gota svg {
+  display: block;
+}
+.pin-icone {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  color: #FFFFFF;
+  display: flex;
+}
+.pin-rotulo {
+  position: absolute;
+  top: 41px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border: 1px solid var(--pin-cor);
+  border-radius: 9999px;
+  background: var(--pin-fundo);
+  color: var(--pin-texto);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Selecionado: cresce para 40px com sombra (shadow-md) */
+.leaflet-marker-icon.pin-selecionado .pin-gota {
+  transform: scale(1.25);
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.2));
+}
+.leaflet-marker-icon.pin-selecionado .pin-rotulo {
+  top: 43px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.15);
+}
+
+/* Pin do aluno */
+.pin-aluno {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.pin-aluno-ponto {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--imd-blue);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.pin-aluno-anel {
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  background: var(--imd-blue-light);
+  opacity: 0.35;
+  animation: pin-aluno-pulso 2.4s ease-out infinite;
+}
+.pin-aluno-rotulo {
+  position: absolute;
+  top: 50%;
+  right: 22px; /* à esquerda do ponto: os pins das vagas do mesmo bairro ficam a leste */
+  transform: translateY(-50%);
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--imd-blue);
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@keyframes pin-aluno-pulso {
+  0% { transform: scale(0.6); opacity: 0.5; }
+  70% { transform: scale(1.4); opacity: 0; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-aluno-anel { animation: none; }
+  .pin-gota { transition: none; }
+}
+
+/* Popup com o raio e a sombra do sistema */
+.mapa-vagas .leaflet-popup-content-wrapper {
+  border-radius: var(--radius);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  color: var(--foreground);
+}
+.mapa-vagas .leaflet-popup-content {
+  margin: 16px 20px 16px 16px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.mapa-vagas .leaflet-popup-content p {
+  margin: 0;
+}
+.mapa-vagas .leaflet-popup-close-button {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 20px !important;
+  line-height: 32px !important;
+  color: var(--muted-foreground) !important;
+}

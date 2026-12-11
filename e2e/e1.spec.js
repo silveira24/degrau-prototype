@@ -82,7 +82,9 @@ test('navega por todas as rotas pela barra lateral', async ({ page }) => {
   }
 
   await nav.getByRole('link', { name: 'Vagas' }).click()
+  // E6: o cartão da lista abre o resumo; o link "Ver detalhes" leva ao detalhe
   await page.locator('[data-vaga]').first().click()
+  await page.locator('[data-resumo-lista]').getByRole('link', { name: /Ver detalhes/ }).click()
   await expect(page).toHaveURL(/\/vagas\/[^/]+$/)
   await expect(header).toHaveText('Detalhe da vaga')
   await capturar(page, 'e1-vaga-detalhe')
