@@ -131,7 +131,7 @@ Atualizado em 11/12/2026.
 | E6 Mapa de vagas | Concluído | `feat: E6 mapa de vagas` | build ok; Vitest 85/85 (filtros e ordenação); Playwright 35/35 com E1–E4 e E6 (e6.spec.js: pins e lista, filtros de raio, área, nível e modalidade, padrão pela área, pin ↔ cartão sincronizados, teclado e Esc no pin, contagem anunciada, detalhe pelo mapa e pela lista, alternância no celular, axe; tiles interceptados); revisão de código aplicada |
 | E7 Detalhe da vaga | A fazer | — | — |
 | E8 Início | A fazer | — | — |
-| E9 Perfil | A fazer | — | — |
+| E9 Perfil | Concluído (verificação cruzada com trilha e detalhe da vaga no E7) | `feat: E9 perfil` | build ok; Vitest 85/85; Playwright 41/41 com E1–E4, E6 e E9 (e9.spec.js: marcar e desmarcar disciplina muda progresso e compatibilidade no Início, aviso de pré-requisito, disciplina já aprovada protegida, mudar bairro muda distâncias, troca de perfil na página, foco ao remover, persistência, celular, axe); revisão de código aplicada |
 | E10 Polimento e apresentação | A fazer | — | — |
 
 Detalhes técnicos: [ARQUITETURA.md](ARQUITETURA.md) e [README](../README.md).

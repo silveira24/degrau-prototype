@@ -33,14 +33,27 @@ export const criarSliceAlunos = (set, get) => {
     // bairro (E9)
     definirBairro: (alunoId, bairro) => atualizar(alunoId, () => ({ bairro })),
 
-    // histórico (E9): uma entrada por código; situacao 'aprovado' | 'reprovado' | 'andamento'
-    definirDisciplina: (alunoId, codigo, situacao, periodo = PERIODO_ATUAL) =>
+    // histórico (E9): uma entrada por código e período; situacao 'aprovado' | 'reprovado' | 'andamento'.
+    // Marcar de novo no mesmo período substitui a entrada; outros períodos (ex.: reprovação anterior) ficam.
+    // Já aprovada em outro período: não aceita nova aprovação nem "em andamento" (retorna false).
+    definirDisciplina: (alunoId, codigo, situacao, periodo = PERIODO_ATUAL) => {
+      const aluno = get().alunos[alunoId]
+      if (!aluno) return false
+      const aprovadaEmOutro = aluno.historico.some(
+        (h) => h.codigo === codigo && h.periodo !== periodo && h.situacao === 'aprovado',
+      )
+      if (aprovadaEmOutro && situacao !== 'reprovado') return false
       atualizar(alunoId, (a) => {
-        const resto = a.historico.filter((h) => h.codigo !== codigo)
+        const resto = a.historico.filter((h) => !(h.codigo === codigo && h.periodo === periodo))
         return { historico: [...resto, { codigo, periodo, situacao }] }
-      }),
-    removerDisciplina: (alunoId, codigo) =>
-      atualizar(alunoId, (a) => ({ historico: a.historico.filter((h) => h.codigo !== codigo) })),
+      })
+      return true
+    },
+    // Sem `periodo`, remove todas as entradas do código.
+    removerDisciplina: (alunoId, codigo, periodo) =>
+      atualizar(alunoId, (a) => ({
+        historico: a.historico.filter((h) => !(h.codigo === codigo && (periodo == null || h.periodo === periodo))),
+      })),
 
     // vagas salvas e candidaturas (E7)
     alternarVagaSalva: (alunoId, vagaId) =>

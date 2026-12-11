@@ -7,14 +7,19 @@ export function aprovadasDoAluno(aluno) {
   )
 }
 
-// Última situação registrada de um código no histórico (período mais recente).
-function ultimaSituacao(codigo, aluno) {
+// Última entrada do histórico para o código (período mais recente) ou null.
+export function ultimaEntrada(codigo, aluno) {
   let ultima = null
   for (const h of aluno?.historico || []) {
     if (h.codigo !== codigo) continue
     if (!ultima || String(h.periodo) >= String(ultima.periodo)) ultima = h
   }
-  return ultima?.situacao ?? null
+  return ultima
+}
+
+// Última situação registrada de um código no histórico (período mais recente).
+export function ultimaSituacao(codigo, aluno) {
+  return ultimaEntrada(codigo, aluno)?.situacao ?? null
 }
 
 function emAndamentoDoAluno(aluno) {
