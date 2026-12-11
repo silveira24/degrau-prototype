@@ -163,11 +163,11 @@ test('restaurar dados de demonstração volta ao estado inicial', async ({ page 
   expect(estado.sessao.alunoId).toBe('bruno')
 })
 
-test('trocar perfil encerra a sessão e permite entrar como outro aluno', async ({ page }) => {
+test('trocar perfil permite entrar como outro aluno', async ({ page }) => {
   await entrarComo(page, 'bruno', '/')
+  // E3: "Trocar perfil" abre um diálogo com os alunos de exemplo (e "Sair")
   await page.getByRole('button', { name: 'Trocar perfil' }).click()
-  await expect(page).toHaveURL(/\/login$/)
-  await page.getByRole('button', { name: /Carla Menezes Duarte/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Carla Menezes Duarte/ }).click()
   await expect(page.getByTestId('perfil-ativo')).toContainText('Carla Menezes Duarte')
 })
 

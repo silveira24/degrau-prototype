@@ -1,4 +1,5 @@
 // Sessão encenada (E1 cria; E3 completa). Só guarda qual aluno está ativo.
+// Trocar de perfil = entrar(outroId); sair() limpa só a sessão: os dados de cada aluno ficam em `alunos`.
 
 export const sessaoInicial = () => ({ alunoId: null })
 
