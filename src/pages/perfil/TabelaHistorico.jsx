@@ -209,7 +209,7 @@ function Linha({ h, componente, trilha, areaDoAluno, falta, aprovacao, aoMudar, 
             value={h.situacao}
             onChange={(e) => aoMudar(h, e.target.value)}
             className={cn(
-              'foco h-11 cursor-pointer appearance-none rounded-full border pr-8 pl-8 text-small font-medium sm:h-10',
+              'foco h-11 cursor-pointer appearance-none rounded-full border pr-8 pl-8 text-small font-medium md:h-10',
               info.texto,
               info.fundo,
               info.borda,
@@ -233,7 +233,7 @@ function Linha({ h, componente, trilha, areaDoAluno, falta, aprovacao, aoMudar, 
         <Button
           variant="ghost"
           size="icon"
-          className="size-11 text-muted-foreground hover:bg-status-reprovada-bg hover:text-status-reprovada sm:size-10"
+          className="size-11 text-muted-foreground hover:bg-status-reprovada-bg hover:text-status-reprovada md:size-10"
           aria-label={`Remover ${h.codigo} ${nome} (${h.periodo}) do histórico`}
           onClick={(e) => aoRemover(h, e.currentTarget)}
         >

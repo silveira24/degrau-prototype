@@ -58,7 +58,7 @@ function Codigo({ codigo, aprovadas, andamento, componentes, aoAbrir }) {
           <button
             type="button"
             onClick={() => aoAbrir(codigo)}
-            className="foco rounded-sm text-left underline-offset-4 hover:underline"
+            className="foco -my-3 min-h-11 rounded-sm py-3 text-left underline-offset-4 hover:underline md:-my-2.5 md:min-h-10 md:py-2.5"
           >
             {conteudo}
           </button>

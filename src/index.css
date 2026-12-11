@@ -165,3 +165,17 @@
     box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--imd-blue-dark);
   }
 }
+
+/* Controles do React Flow na trilha: alvos de 40px e anel de foco do DESIGN.md §6 (E10) */
+.trilha-controles .react-flow__controls-button {
+  width: 40px;
+  height: 40px;
+}
+.trilha-controles .react-flow__controls-button svg {
+  max-width: 16px;
+  max-height: 16px;
+}
+.trilha-controles .react-flow__controls-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--imd-blue-dark);
+}

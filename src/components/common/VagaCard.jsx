@@ -18,6 +18,8 @@ export function VagaCard({ vaga, compat, distanciaKm, bairroNome, salva = false,
   const local = [vaga.empresa, bairroNome ?? vaga.bairroNome ?? vaga.bairro, distanciaKm != null ? formatarDistancia(distanciaKm) : null]
     .filter(Boolean)
     .join(' · ')
+  // no fundo imd-blue-50 da selecionada, o cinza muted fica abaixo de 4,5:1: usa o texto principal
+  const corMeta = selecionada ? 'text-foreground' : 'text-muted-foreground'
 
   const conteudo = (
     <>
@@ -27,10 +29,10 @@ export function VagaCard({ vaga, compat, distanciaKm, bairroNome, salva = false,
       {salva && (
         <Bookmark role="img" aria-label="Vaga salva" className="absolute top-4 right-4 size-5 fill-imd-blue text-imd-blue" />
       )}
-      <span className="text-small text-muted-foreground tabular-nums">{local}</span>
+      <span className={cn('text-small tabular-nums', corMeta)}>{local}</span>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         {compat && <CompatBadge curto compat={compat} />}
-        <span className="text-small text-muted-foreground tabular-nums">
+        <span className={cn('text-small tabular-nums', corMeta)}>
           {[formatarNivel(vaga.nivel), formatarModalidade(vaga.modalidade), formatarMoeda(vaga.remuneracao)].join(' · ')}
         </span>
       </div>

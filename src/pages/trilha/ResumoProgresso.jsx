@@ -47,7 +47,7 @@ export function ResumoProgresso({ progresso, etapas, componentes, aoAbrir, aoVer
             <button
               type="button"
               onClick={() => aoVerEtapa(etapaAtual.id)}
-              className="foco w-fit rounded-sm text-small font-medium text-imd-blue-mid underline-offset-4 hover:underline"
+              className="foco inline-flex min-h-11 w-fit items-center rounded-sm text-small font-medium text-imd-blue-mid md:min-h-10 underline-offset-4 hover:underline"
             >
               Ver etapa {etapaAtual.numero} na trilha
             </button>
@@ -72,7 +72,7 @@ export function ResumoProgresso({ progresso, etapas, componentes, aoAbrir, aoVer
                   onClick={() => aoAbrir(codigo)}
                   data-proximo={codigo}
                   className={cn(
-                    'foco flex min-h-10 w-full items-center gap-2 rounded-md border border-dashed px-3 py-2 text-left',
+                    'foco flex min-h-11 w-full items-center md:min-h-10 gap-2 rounded-md border border-dashed px-3 py-2 text-left',
                     'border-status-recomendada-border bg-status-recomendada-bg text-status-recomendada hover:border-solid',
                   )}
                 >

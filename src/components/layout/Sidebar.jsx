@@ -10,7 +10,7 @@ export function Sidebar({ className, aoNavegar }) {
     <div className={cn('flex h-full flex-col bg-panel', className)}>
       <div aria-hidden="true" className="h-1 shrink-0 bg-imd-gradient" />
       <div className="flex h-15 items-center px-6">
-        <Link to="/" onClick={aoNavegar} className="foco rounded-md" aria-label="Degrau, ir para o início">
+        <Link to="/" onClick={aoNavegar} className="foco flex min-h-11 items-center rounded-md" aria-label="Degrau, ir para o início">
           <Marca />
         </Link>
       </div>
@@ -24,7 +24,7 @@ export function Sidebar({ className, aoNavegar }) {
                 onClick={aoNavegar}
                 className={({ isActive }) =>
                   cn(
-                    'foco relative flex h-10 items-center gap-3 rounded-md px-3 font-medium transition-colors',
+                    'foco relative flex h-11 items-center md:h-10 gap-3 rounded-md px-3 font-medium transition-colors',
                     isActive
                       ? 'bg-surface text-imd-blue before:absolute before:inset-y-1 before:left-0 before:w-[3px] before:rounded-full before:bg-imd-blue'
                       : 'text-foreground hover:bg-surface/70 hover:text-imd-blue-dark',

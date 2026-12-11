@@ -86,7 +86,7 @@ export function MarcarDisciplina({ aluno, catalogo, trilhas, anunciar }) {
             autoComplete="off"
             aria-describedby={idAjuda}
             aria-controls={idResultados}
-            className="foco h-11 w-full rounded-md border border-input bg-surface pr-3 pl-9 text-[15px] placeholder:text-muted-foreground hover:border-imd-blue-dark sm:h-10"
+            className="foco h-11 w-full rounded-md border border-input bg-surface pr-3 pl-9 text-[15px] placeholder:text-muted-foreground hover:border-imd-blue-dark md:h-10"
           />
         </div>
         <p id={idAjuda} className="text-small text-muted-foreground">
@@ -187,7 +187,7 @@ function Resultado({ componente, trilha, areaDoAluno, ultima, aprovacao, cumprid
               aria-label={`Marcar ${codigo} ${nomeExibido} como ${rotulo.toLowerCase()}`}
               onClick={() => !ativa && aoMarcar(codigo, situacao, rotulo)}
               className={cn(
-                'foco inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 text-small font-medium whitespace-nowrap transition-colors sm:h-10 sm:flex-none',
+                'foco inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 text-small font-medium whitespace-nowrap transition-colors md:h-10 sm:flex-none',
                 bloqueada
                   ? 'cursor-not-allowed border-border bg-subtle text-muted-foreground'
                   : ativa

@@ -11,6 +11,7 @@ export function StatusBadge({ situacao, equivalencia, rotulo, className }) {
   const texto = rotulo ?? (equivalencia ? `Aprovada por equivalência (${equivalencia})` : info.rotulo)
   return (
     <span
+      data-selo="situacao"
       data-situacao={equivalencia ? 'aprovada' : info.id}
       className={cn(
         'inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-small font-medium',

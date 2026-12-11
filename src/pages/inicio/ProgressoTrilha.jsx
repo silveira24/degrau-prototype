@@ -163,7 +163,7 @@ export function CartaoProximoPasso({ etapaAtual, proximoPasso, emAndamento = [],
 
           <Link
             to={linkTrilha(etapaAtual.id)}
-            className="foco mt-auto inline-flex min-h-10 w-fit items-center gap-1.5 rounded-sm font-medium text-imd-blue-dark underline-offset-4 hover:underline"
+            className="foco mt-auto inline-flex min-h-11 w-fit md:min-h-10 items-center gap-1.5 rounded-sm font-medium text-imd-blue-dark underline-offset-4 hover:underline"
           >
             Ver etapa {etapaAtual.numero} na trilha
             <ArrowRight aria-hidden="true" className="size-4" />

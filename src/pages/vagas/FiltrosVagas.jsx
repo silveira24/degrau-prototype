@@ -21,7 +21,7 @@ function CampoSelect({ rotulo, nome, valor, opcoes, onChange }) {
           name={nome}
           value={valor}
           onChange={(e) => onChange(e.target.value)}
-          className="foco h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-input bg-surface pr-9 pl-3 text-[15px] hover:border-imd-blue-dark"
+          className="foco h-11 w-full min-w-0 md:h-10 cursor-pointer appearance-none rounded-md border border-input bg-surface pr-9 pl-3 text-[15px] hover:border-imd-blue-dark"
         >
           {opcoes.map((o) => (
             <option key={o.valor} value={o.valor}>

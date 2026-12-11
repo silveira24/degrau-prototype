@@ -51,7 +51,7 @@ export function AlternarVisao({ aba, onChange }) {
             onClick={() => onChange(id)}
             className={cn(
               'foco flex h-11 items-center justify-center gap-2 rounded-md font-medium transition-colors',
-              ativa ? 'bg-surface text-imd-blue shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              ativa ? 'bg-surface text-imd-blue shadow-sm' : 'text-foreground hover:text-imd-blue-dark',
             )}
           >
             <Icone aria-hidden="true" className="size-5" />

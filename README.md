@@ -6,7 +6,7 @@ Nasceu da pesquisa do Grupo 4 de Processo Criativo (IMD/UFRN) sobre a preparaç�
 
 É um protótipo acadêmico: roda só no navegador, com as disciplinas reais do BTI (matriz 2019.1), vagas e empresas fictícias em bairros de Natal e alunos fictícios. Os dados não são o foco: o protótipo usa os arquivos de `docs/dados/` como estão e mocka o resto à mão. Não há backend, autenticação real nem integração com SIGAA ou portais de vagas; a entrada e a candidatura são encenadas, e os dados ficam no `localStorage`.
 
-**Status:** em planejamento. O andamento de cada épico está no [roadmap](docs/ROADMAP.md).
+**Status:** protótipo implementado (épicos E1 a E10). A publicação na Vercel está pendente e fica a cargo da equipe (ver [Publicar na Vercel](#publicar-na-vercel)); até lá, a demonstração roda na build de produção local (`npm run build` e `npm run preview`). O andamento de cada épico está no [roadmap](docs/ROADMAP.md).
 
 ## Documentação
 
@@ -14,7 +14,7 @@ Nasceu da pesquisa do Grupo 4 de Processo Criativo (IMD/UFRN) sobre a preparaç�
 - [Arquitetura](docs/ARQUITETURA.md): estrutura, rotas, modelo de dados da store e API de `lib/`
 - [DESIGN.md](docs/DESIGN.md): cores (identidade do IMD), tipografia, componentes e acessibilidade
 - [Dados](docs/dados/README.md): origem e formato das matrizes, disciplinas e certificados do PES
-- Roteiro de demonstração: `docs/Roteiro de demonstração.md`, escrito no E10
+- [Roteiro de demonstração](docs/Roteiro%20de%20demonstra%C3%A7%C3%A3o.md): cerca de 8 minutos com Ana, Bruno e Carla, com falas e cliques passo a passo
 
 ## Telas
 
@@ -34,7 +34,7 @@ Vite, React 19 e JavaScript (sem TypeScript), Tailwind CSS v4, shadcn/ui (Radix)
 
 ## Como rodar
 
-Disponível a partir do E1. Requer Node.js 20 ou mais novo.
+Requer Node.js 20 ou mais novo.
 
 ```bash
 npm install
@@ -59,18 +59,21 @@ Os alunos são fictícios, inspirados nos perfis das entrevistas, sem dados de n
 | `npm run build` | Build de produção em `dist/` |
 | `npm run preview` | Serve a build de `dist/` (porta 4173) |
 | `npm test` | Testes unitários de `src/lib/` com Vitest (`src/lib/*.test.js`) |
-| `npm run test:e2e` | Suíte Playwright inteira contra o servidor de desenvolvimento (porta em `PORT`, padrão 5199) |
-| `npm run test:roteiro` | Roteiro de demonstração contra a build de produção |
+| `npm run test:e2e` | Suíte Playwright inteira contra o servidor de desenvolvimento (porta em `PORT`, padrão 5199), incluindo a auditoria e o roteiro |
+| `npm run test:roteiro` | Só o roteiro de demonstração, contra a build de produção: faz `npm run build` e serve `dist/` com `vite preview` (porta em `ROTEIRO_PORT`, padrão 4183; configuração em `playwright.roteiro.config.js`) |
 
 ## Testes
 
-Os testes ficam em `e2e/`, um arquivo por épico (`e1.spec.js` … `e10.spec.js`). O E10 adiciona a auditoria (capturas de todas as telas no desktop 1440×900 e no celular 390×844, axe, fonte Hind, selos com ícone e texto, alvos de toque de 44px, teclado) e o roteiro de demonstração de ponta a ponta.
+Os testes ficam em `e2e/`, um arquivo por épico (`e1.spec.js` … `e9.spec.js`). O E10 adiciona:
+
+- `e10-auditoria.spec.js`: capturas de todas as telas (`/login`, `/`, `/area`, `/trilha`, `/vagas`, `/vagas/:id`, `/perfil` e a página 404) no desktop 1440×900 e no celular 390×844; axe sem violações sérias ou críticas; fonte Hind (pulada sem rede); selos com ícone e texto; alvos de 40px no desktop e 44px no celular; teclado (link "Pular para o conteúdo", foco visível, ordem lógica); sem rolagem horizontal no celular; estados vazios.
+- `roteiro.spec.js`: o [roteiro de demonstração](docs/Roteiro%20de%20demonstra%C3%A7%C3%A3o.md) de ponta a ponta, só pela interface. Roda uma vez na suíte normal (servidor de desenvolvimento) e, com `npm run test:roteiro`, na build de produção.
 
 ```bash
 npx playwright install chromium   # na primeira vez
 npm test                          # unitários (Vitest)
 npm run test:e2e                  # ou PORT=5181 npx playwright test, para rodar em outra porta
-npm run test:roteiro
+npm run test:roteiro              # ou ROTEIRO_PORT=4190 npm run test:roteiro
 ```
 
 As capturas de tela ficam em `e2e/screenshots/`.
@@ -87,14 +90,14 @@ src/
   data/                           disciplinas do BTI (cópia de docs/dados), trilhas, vagas e alunos mockados
   lib/                            requisitos (E/OU com equivalências), trilha, compatibilidade, distância, formatação
   store/                          Zustand + persist (chave degrau-store), um slice por entidade
-  pages/                          login, inicio, area, trilha, vagas, perfil
-e2e/                              testes Playwright e capturas
+  pages/                          login, inicio, area, trilha, vagas, perfil, erro (404)
+e2e/                              testes Playwright, auditoria, roteiro e capturas
 docs/                             roadmap, arquitetura, design e dados
 ```
 
 ## Publicar na Vercel
 
-O projeto terá um `vercel.json` (E1): framework Vite, `npm run build`, saída em `dist/` e reescrita de todas as rotas para `index.html`, para que recarregar `/vagas` ou `/trilha` funcione.
+Pendente: a equipe publica quando quiser. O projeto já tem o `vercel.json`: framework Vite, `npm run build`, saída em `dist/` e reescrita de todas as rotas para `index.html`, para que recarregar `/vagas` ou `/trilha` funcione.
 
 **Opção 1: pelo painel da Vercel (recomendada).** Em [vercel.com/new](https://vercel.com/new), importe o repositório do projeto no GitHub e clique em **Deploy** sem mudar nada. Cada push na branch `main` publica de novo; cada pull request ganha uma prévia.
 

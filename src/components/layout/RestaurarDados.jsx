@@ -37,7 +37,7 @@ export function RestaurarDados({ className, aoRestaurar }) {
     <div className={cn('flex flex-col gap-1', className)}>
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogTrigger asChild>
-          <Button variant="ghost" className="h-auto min-h-10 w-full justify-start gap-3 px-3 py-2 text-left whitespace-normal text-muted-foreground hover:bg-surface hover:text-foreground">
+          <Button variant="ghost" className="h-auto min-h-11 w-full md:min-h-10 justify-start gap-3 px-3 py-2 text-left whitespace-normal text-muted-foreground hover:bg-surface hover:text-foreground">
             <RotateCcw aria-hidden="true" className="size-5" />
             Restaurar dados de demonstração
           </Button>

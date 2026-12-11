@@ -92,7 +92,7 @@ export function DadosAluno({ aluno, catalogo }) {
             aria-describedby={idAjuda}
             value={aluno.bairro}
             onChange={mudarBairro}
-            className="foco h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-surface pr-9 pl-9 text-[15px] hover:border-imd-blue-dark sm:h-10"
+            className="foco h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-surface pr-9 pl-9 text-[15px] hover:border-imd-blue-dark md:h-10"
             data-testid="seletor-bairro"
           >
             {!bairros[aluno.bairro] && <option value={aluno.bairro}>{aluno.bairro}</option>}

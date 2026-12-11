@@ -208,7 +208,7 @@ function Situacao({ d, aoAbrir }) {
           <ul className="flex flex-wrap gap-2">
             {d.codigosQueFaltam.map((c) => (
               <li key={c}>
-                <Button variant="outline" size="sm" className="h-auto min-h-10 justify-start bg-surface py-2 text-left whitespace-normal" onClick={() => aoAbrir(c)}>
+                <Button variant="outline" size="sm" className="h-auto min-h-11 justify-start bg-surface py-2 md:min-h-10 text-left whitespace-normal" onClick={() => aoAbrir(c)}>
                   <span>
                     Ver <code className="font-mono">{c}</code> {tituloCaixa(comp[c]?.nome)}
                   </span>

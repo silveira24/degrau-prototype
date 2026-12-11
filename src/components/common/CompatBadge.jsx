@@ -29,6 +29,7 @@ export function CompatBadge({ compat, nivel, atendidos, total, curto = false, cl
   const numeros = r.total != null ? (curto ? `${r.atendidos} de ${r.total}` : `${r.atendidos} de ${r.total} requisitos`) : null
   return (
     <span
+      data-selo="compatibilidade"
       data-compatibilidade={info.id}
       className={cn(
         'inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-small font-medium tabular-nums',

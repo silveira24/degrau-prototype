@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
+import { CarregandoPagina } from './CarregandoPagina'
 
 /** Layout do app: barra lateral fixa de 248px no desktop, gaveta abaixo de 768px, cabeçalho e conteúdo até 1280px. */
 export function AppLayout() {
@@ -32,7 +33,9 @@ export function AppLayout() {
         <Header aoAbrirMenu={() => setMenuAberto(true)} />
         <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
           <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-8 md:px-8">
-            <Outlet />
+            <Suspense fallback={<CarregandoPagina />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

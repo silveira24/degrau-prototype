@@ -77,7 +77,7 @@ export const NoDisciplina = memo(function NoDisciplina({ data }) {
           <span>{formatarCH(d.componente.ch)}</span>
         </span>
         <span className="truncate text-[14px] leading-5 font-semibold">{nome}</span>
-        <span className="inline-flex items-center gap-1 truncate text-small font-medium">
+        <span data-selo="situacao" className="inline-flex items-center gap-1 truncate text-small font-medium">
           <Icone aria-hidden="true" className="size-3.5 shrink-0" />
           {rotulo}
         </span>

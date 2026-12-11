@@ -49,7 +49,7 @@ export function ListaEtapas({ areaId, etapas, etapaDestacada, aoAbrir }) {
                   </li>
                 ))}
               </ul>
-              <RecursoSugerido recurso={etapa.recursoSugerido} className="w-fit" />
+              <RecursoSugerido recurso={etapa.recursoSugerido} className="min-h-11 w-fit items-center md:min-h-10" />
             </section>
           </li>
         )

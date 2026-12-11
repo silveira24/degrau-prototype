@@ -88,7 +88,7 @@ function ResumoPopup({ item }) {
       <CompatBadge curto compat={compat} />
       <Link
         to={`/vagas/${vaga.id}`}
-        className="foco inline-flex min-h-10 w-fit items-center gap-1 rounded-md font-medium text-imd-blue-dark underline-offset-4 hover:underline"
+        className="foco inline-flex min-h-11 w-fit items-center gap-1 rounded-md font-medium text-imd-blue-dark md:min-h-10 underline-offset-4 hover:underline"
       >
         Ver detalhes
         <ArrowRight aria-hidden="true" className="size-4" />

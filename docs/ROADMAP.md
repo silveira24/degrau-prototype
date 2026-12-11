@@ -119,7 +119,7 @@ As três telas obrigatórias (E4, E5 e E6) não entram na ordem de corte.
 
 ## Status da implementação
 
-Atualizado em 11/12/2026.
+Atualizado em 11/12/2026. Todos os épicos implementados; falta só publicar na Vercel.
 
 | Épico | Status | Commit | Como foi verificado |
 | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ Atualizado em 11/12/2026.
 | E7 Detalhe da vaga | Concluído | `feat: E7 detalhe da vaga` | build ok; Vitest 100/100; Playwright 58/58 (e7.spec.js: da vaga parcial até a etapa da trilha que cobre o que falta, disciplina marcada no perfil muda a compatibilidade, salvar e remover, candidatura encenada com etapas e data persistida, troca de aluno na página, vaga inexistente, celular, axe); revisão de código aplicada |
 | E8 Início | Concluído | `feat: E8 início` | build ok; Vitest 110/110; Playwright 65/65 (e8.spec.js: Inícios diferentes para Ana, Bruno e Carla; progresso, carga horária, etapa atual e próximo passo batem com a trilha; as 3 vagas batem com o topo da lista do mapa; vagas salvas e candidaturas; links para a trilha; celular sem vazamento e alvos de 44px; axe); revisão de código aplicada |
 | E9 Perfil | Concluído | `feat: E9 perfil` | build ok; Vitest 85/85; Playwright 41/41 com E1–E4, E6 e E9; verificação cruzada em e9-cruzado.spec.js (feita no E7): disciplina aprovada e troca de bairro aparecem na trilha, no mapa e no detalhe da vaga (e9.spec.js: e9.spec.js: marcar e desmarcar disciplina muda progresso e compatibilidade no Início, aviso de pré-requisito, disciplina já aprovada protegida, mudar bairro muda distâncias, troca de perfil na página, foco ao remover, persistência, celular, axe); revisão de código aplicada |
-| E10 Polimento e apresentação | A fazer | — | — |
+| E10 Polimento e apresentação | Concluído (sem publicação na Vercel, que fica a cargo da equipe) | `feat: E10 polimento e roteiro de demonstração` | build ok; Vitest 110/110; Playwright 92/92 (e10-auditoria.spec.js: todas as telas no desktop e no celular, axe, Hind, selos com ícone e texto, alvos de 44px também em gaveta, diálogos e painéis, teclado, 404 e erro de rota); `npm run test:roteiro` 1/1 contra a build de produção, depois de restaurar os dados; [roteiro](Roteiro%20de%20demonstração.md) escrito; revisão de código aplicada |
 
 Detalhes técnicos: [ARQUITETURA.md](ARQUITETURA.md) e [README](../README.md).
 
