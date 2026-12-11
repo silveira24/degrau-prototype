@@ -62,12 +62,15 @@ test('mostra dados do aluno, bairro e histórico com situação e período', asy
 
 test('marcar disciplina aprovada muda o progresso da trilha e a compatibilidade das vagas no Início', async ({ page }) => {
   await entrarComo(page, 'bruno', '/')
-  // vaga de web com um requisito que Bruno ainda não cumpre, cumprível por uma disciplina da trilha
-  const alvo = await page.evaluate(() => {
+  // vaga de web mostrada no Início (E8: até 3) com um requisito que Bruno ainda não cumpre,
+  // cumprível por uma disciplina da trilha
+  await expect(page.locator('[data-vaga]').first()).toBeVisible()
+  const noInicio = await page.locator('[data-vaga]').evaluateAll((els) => els.map((e) => e.dataset.vaga))
+  const alvo = await page.evaluate((ids) => {
     const s = window.degrauStore.getState()
     const aprovadas = new Set(s.alunos.bruno.historico.filter((h) => h.situacao === 'aprovado').map((h) => h.codigo))
     const trilha = new Set(s.catalogo.areas.web.etapas.flatMap((e) => e.disciplinas))
-    for (const vaga of s.catalogo.vagas.filter((v) => v.areaId === 'web')) {
+    for (const vaga of s.catalogo.vagas.filter((v) => v.areaId === 'web' && ids.includes(v.id))) {
       for (const r of vaga.requisitos) {
         if (r.disciplinas.some((c) => aprovadas.has(c))) continue
         const codigo = r.disciplinas.find((c) => trilha.has(c))
@@ -75,7 +78,7 @@ test('marcar disciplina aprovada muda o progresso da trilha e a compatibilidade 
       }
     }
     return null
-  })
+  }, noInicio)
   expect(alvo, 'existe vaga com requisito em aberto').not.toBeNull()
   const progressoAntes = await progressoInicio(page)
   const cartao = page.locator(`[data-vaga="${alvo.vagaId}"] [data-compatibilidade]`)

@@ -35,11 +35,14 @@ test('Bruno vê a trilha web pela metade e vagas com compatibilidades variadas',
   await expect(progresso.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '55')
   await expect(page.getByRole('heading', { name: 'Vagas de Desenvolvimento Web' })).toBeVisible()
 
-  const vagas = page.locator('[data-vaga]')
+  // E8: o Início mostra as 3 mais compatíveis; as 6 vagas da área, com os três níveis, estão no mapa
+  await expect(page.locator('[data-vaga]')).toHaveCount(3)
+  await capturar(page, 'e2-bruno-inicio')
+  await page.goto('/vagas')
+  const vagas = page.getByRole('list', { name: 'Lista de vagas' }).locator('[data-vaga]')
   await expect(vagas).toHaveCount(6)
   const niveis = await vagas.locator('[data-compatibilidade]').evaluateAll((els) => els.map((e) => e.dataset.compatibilidade))
   expect(new Set(niveis)).toEqual(new Set(['alta', 'parcial', 'baixa']))
-  await capturar(page, 'e2-bruno-inicio')
 })
 
 test('Carla vê a trilha de dados quase concluída e vaga de alta compatibilidade', async ({ page }) => {
@@ -62,11 +65,16 @@ test('o progresso e as compatibilidades mudam de um aluno para outro', async ({ 
   for (const id of ['bruno', 'carla']) {
     await entrarComo(page, id, '/')
     const progresso = await indicador(page, 'Progresso da trilha').getByRole('progressbar').getAttribute('aria-valuenow')
-    const niveis = await page.locator('[data-vaga] [data-compatibilidade]').evaluateAll((els) => els.map((e) => e.dataset.compatibilidade))
-    resumo[id] = { progresso, niveis: niveis.join(',') }
+    // E8: as 3 vagas do Início podem ter o mesmo nível; compara também os ids e o texto do selo ("N de M")
+    const ids = await page.locator('[data-vaga]').evaluateAll((els) => els.map((e) => e.dataset.vaga))
+    const selos = await page.locator('[data-vaga] [data-compatibilidade]').evaluateAll((els) => els.map((e) => `${e.dataset.compatibilidade} ${e.textContent}`))
+    resumo[id] = { progresso, ids, selos: selos.join(',') }
   }
   expect(resumo.bruno.progresso).not.toBe(resumo.carla.progresso)
-  expect(resumo.bruno.niveis).not.toBe(resumo.carla.niveis)
+  // áreas diferentes: nenhuma vaga em comum
+  expect(resumo.bruno.ids.length).toBeGreaterThan(0)
+  expect(resumo.bruno.ids.filter((v) => resumo.carla.ids.includes(v))).toEqual([])
+  expect(resumo.bruno.selos).not.toBe(resumo.carla.selos)
 
   await page.setViewportSize(CELULAR)
   await capturar(page, 'e2-carla-celular')

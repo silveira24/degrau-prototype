@@ -40,6 +40,13 @@ async function esperadosDosCartoes(page, alunoId) {
   )
 }
 
+/** Ids das vagas mostradas no Início e a área de cada uma (pela store). */
+const vagasDoInicio = async (page) => {
+  const ids = await page.locator('[data-vaga]').evaluateAll((els) => els.map((e) => e.dataset.vaga))
+  const areas = await page.evaluate((lista) => lista.map((id) => window.degrauStore.getState().catalogo.vagas.find((v) => v.id === id).areaId), ids)
+  return { ids, areas }
+}
+
 const areaNaStore = (page, alunoId) => page.evaluate((id) => window.degrauStore.getState().alunos[id].areaId, alunoId)
 
 test('Ana vê os três cartões com disciplinas, cursadas e vagas, e as disciplinas por etapa', async ({ page }) => {
@@ -122,7 +129,9 @@ test('Bruno troca de área com aviso, o Início e a trilha mudam e o histórico 
     return contagem
   })
   await expect(page.getByRole('heading', { name: 'Vagas de Desenvolvimento Web' })).toBeVisible()
-  await expect(page.locator('[data-vaga]')).toHaveCount(vagasPorArea.web)
+  await expect(page.locator('[data-vaga]')).toHaveCount(Math.min(3, vagasPorArea.web)) // E8: até 3 vagas no Início
+  const vagasAntes = await vagasDoInicio(page)
+  expect(new Set(vagasAntes.areas)).toEqual(new Set(['web']))
   const historicoAntes = await page.evaluate(() => window.degrauStore.getState().alunos.bruno.historico)
 
   await page.getByRole('link', { name: 'Área' }).first().click()
@@ -157,7 +166,11 @@ test('Bruno troca de área com aviso, o Início e a trilha mudam e o histórico 
   // o Início muda: progresso, vagas e chip da área
   await page.getByRole('link', { name: 'Início' }).first().click()
   await expect(page.getByRole('heading', { name: 'Vagas de Dados' })).toBeVisible()
-  await expect(page.locator('[data-vaga]')).toHaveCount(vagasPorArea.dados)
+  await expect(page.locator('[data-vaga]')).toHaveCount(Math.min(3, vagasPorArea.dados)) // E8: até 3 vagas no Início
+  // todas as vagas mostradas são da nova área e nenhuma das de antes continua
+  const vagasDepois = await vagasDoInicio(page)
+  expect(new Set(vagasDepois.areas)).toEqual(new Set(['dados']))
+  expect(vagasDepois.ids.filter((id) => vagasAntes.ids.includes(id))).toEqual([])
   const progressoDepois = await indicador(page, 'Progresso da trilha').getByRole('progressbar').getAttribute('aria-valuenow')
   expect(progressoDepois).not.toBe(progressoAntes)
   await expect(page.getByTestId('perfil-ativo')).toContainText('Dados')

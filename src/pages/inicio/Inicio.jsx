@@ -1,104 +1,80 @@
-// Página provisória (E1 + E2): o E8 substitui pelo Início completo (próximo passo, vagas compatíveis perto, atalhos).
-// Por enquanto mostra, com os dados reais do E2, a área, o progresso na trilha e as vagas da área com a compatibilidade.
+// E8 Início (UC 04, UC 05): área, progresso da trilha, próximo passo, vagas compatíveis perto,
+// vagas salvas, candidaturas e atalhos. Os números vêm das mesmas funções da trilha (E5) e do mapa (E6).
 import { useMemo } from 'react'
-import { BadgeCheck, Briefcase, Footprints, Route as IconeRota } from 'lucide-react'
-import { AreaChip, EmptyState, PageHeader, ProgressBar, StatCard, VagaCard } from '@/components/common'
+import { Link } from 'react-router-dom'
+import { Compass } from 'lucide-react'
+import { AreaChip, EmptyState, PageHeader } from '@/components/common'
+import { Button } from '@/components/ui/button'
+import { posicaoDoBairro } from '@/data/locais'
+import { nomeCurto } from '@/lib/format'
 import { useAlunoAtual, useStore } from '@/store'
-import { formatarCH, nomeCurto, plural } from '@/lib/format'
-import { progressoTrilha } from '@/lib/trilha'
-import { avaliarVaga } from '@/lib/compatibilidade'
-import { distanciaKm } from '@/lib/geo'
-import { bairros, posicaoDoBairro } from '@/data/locais'
+import { candidaturasDoAluno, resumoTrilha, vagasPerto, vagasPorId } from './dadosInicio'
+import { CartaoProgresso, CartaoProximoPasso } from './ProgressoTrilha'
+import { Candidaturas, VagasPerto, VagasSalvas } from './VagasInicio'
+import { Atalhos } from './Atalhos'
+
+function descricao(trilha) {
+  if (!trilha) return 'Escolha uma área de atuação para montar sua trilha e ver as vagas que combinam com você.'
+  const { etapaAtual, progresso, area } = trilha
+  if (!etapaAtual) return `Você concluiu a trilha de ${area.nome}. Veja as vagas que combinam com você em Natal.`
+  return `Você está na etapa ${etapaAtual.numero} de ${progresso.totalEtapas} da trilha de ${area.nome}. Um degrau de cada vez: veja o próximo passo e as vagas perto de você.`
+}
 
 export default function Inicio() {
   const aluno = useAlunoAtual()
   const catalogo = useStore((s) => s.catalogo)
-  const area = aluno?.areaId ? catalogo.areas[aluno.areaId] : null
 
-  const progresso = useMemo(() => progressoTrilha(aluno, aluno?.areaId, catalogo), [aluno, catalogo])
-
-  const vagasDaArea = useMemo(() => {
-    if (!aluno || !area) return []
-    const origem = posicaoDoBairro(aluno.bairro)
-    return catalogo.vagas
-      .filter((v) => v.areaId === area.id)
-      .map((vaga) => ({ vaga, compat: avaliarVaga(vaga, aluno, catalogo), km: distanciaKm(origem, vaga) }))
-      .sort((a, b) => b.compat.percentual - a.compat.percentual || a.km - b.km)
-  }, [aluno, area, catalogo])
+  const trilha = useMemo(() => resumoTrilha(aluno, catalogo), [aluno, catalogo])
+  const perto = useMemo(() => vagasPerto(aluno, catalogo), [aluno, catalogo])
+  const salvas = useMemo(() => vagasPorId(aluno?.vagasSalvas, aluno, catalogo), [aluno, catalogo])
+  const candidaturas = useMemo(() => candidaturasDoAluno(aluno, catalogo), [aluno, catalogo])
 
   if (!aluno) return null
-
-  const etapaAtual = area?.etapas.find((e) => e.id === progresso.etapaAtual)
-  const altas = vagasDaArea.filter((v) => v.compat.nivel === 'alta').length
-  const proximo = progresso.proximoPasso
+  const origem = posicaoDoBairro(aluno.bairro)
 
   return (
     <>
-      <PageHeader
-        titulo={`Olá, ${nomeCurto(aluno.nome)}`}
-        descricao="Resumo provisório da sua trilha e das vagas da sua área. A tela inicial completa chega no E8."
-      >
-        {area && <AreaChip areaId={area.id} className="mt-1" />}
+      <PageHeader titulo={`Olá, ${nomeCurto(aluno.nome)}`} descricao={descricao(trilha)}>
+        {trilha && <AreaChip areaId={trilha.area.id} className="mt-1" />}
       </PageHeader>
 
-      {!area ? (
-        <EmptyState Icone={Footprints} titulo="Escolha uma área para ver sua trilha" />
-      ) : (
+      {trilha ? (
         <>
-          <section aria-labelledby="t-indicadores" className="flex flex-col gap-4">
-            <h2 id="t-indicadores" className="sr-only">Indicadores</h2>
-            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <StatCard
-                rotulo="Progresso da trilha"
-                valor={`${progresso.percentual}%`}
-                contexto={`${progresso.etapasConcluidas} de ${progresso.totalEtapas} etapas · ${formatarCH(progresso.chCumprida)} de ${formatarCH(progresso.chTotal)}`}
-                Icone={IconeRota}
-              >
-                <ProgressBar valor={progresso.percentual} rotulo="Carga horária cumprida" />
-              </StatCard>
-              <StatCard
-                rotulo="Etapa atual"
-                valor={etapaAtual ? area.etapas.indexOf(etapaAtual) + 1 : '—'}
-                contexto={
-                  etapaAtual
-                    ? `${etapaAtual.titulo}${proximo.length ? ` · próximo passo: ${proximo.join(', ')}` : ''}`
-                    : 'Trilha concluída'
-                }
-                Icone={Footprints}
-              />
-              <StatCard
-                rotulo="Vagas com alta compatibilidade"
-                valor={altas}
-                contexto={`de ${plural(vagasDaArea.length, 'vaga')} em ${area.nome}`}
-                Icone={BadgeCheck}
-              />
-            </div>
+          <section aria-labelledby="trilha-inicio-titulo" data-trilha-inicio className="grid gap-4 lg:grid-cols-3">
+            <h2 id="trilha-inicio-titulo" className="sr-only">
+              Sua trilha
+            </h2>
+            <CartaoProgresso progresso={trilha.progresso} etapas={trilha.etapas} />
+            <CartaoProximoPasso
+              etapaAtual={trilha.etapaAtual}
+              proximoPasso={trilha.proximoPasso}
+              emAndamento={trilha.emAndamento}
+              className="lg:col-span-2"
+            />
           </section>
-
-          <section aria-labelledby="t-vagas" className="flex flex-col gap-4">
-            <h2 id="t-vagas" className="text-h2">Vagas de {area.nome}</h2>
-            {vagasDaArea.length === 0 ? (
-              <EmptyState Icone={Briefcase} titulo="Nenhuma vaga nesta área" />
-            ) : (
-              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {vagasDaArea.map(({ vaga, compat, km }) => (
-                  <li key={vaga.id}>
-                    <VagaCard
-                      vaga={vaga}
-                      compat={compat}
-                      distanciaKm={km}
-                      bairroNome={bairros[vaga.bairro]?.nome}
-                      salva={aluno.vagasSalvas.includes(vaga.id)}
-                      to={`/vagas/${vaga.id}`}
-                      className="h-full"
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <VagasPerto area={trilha.area} perto={perto} origem={origem} salvas={aluno.vagasSalvas} />
         </>
+      ) : (
+        // a rota redireciona quem não tem área para /area; isto só aparece se a área sumir com a página aberta
+        <EmptyState
+          Icone={Compass}
+          titulo="Escolha uma área para ver sua trilha"
+          descricao="A trilha, o próximo passo e as vagas mais compatíveis dependem da área escolhida."
+          acao={
+            <Button asChild>
+              <Link to="/area">Escolher área</Link>
+            </Button>
+          }
+        />
       )}
+
+      <div className="grid items-start gap-8 lg:grid-cols-3">
+        <div className="flex flex-col gap-8 lg:col-span-2">
+          <VagasSalvas itens={salvas} />
+          <Candidaturas itens={candidaturas} />
+        </div>
+        <Atalhos semArea={!trilha} />
+      </div>
     </>
   )
 }
