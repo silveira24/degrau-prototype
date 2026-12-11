@@ -13,6 +13,7 @@ import {
   nivelCompatibilidade,
   infoRequisito,
 } from './status.js'
+import { nivelCompatibilidade as nivelCompatibilidadeLib } from './compatibilidade.js'
 
 describe('situações de disciplina', () => {
   it('cobre todas as situações do contrato com rótulo, ícone e classes', () => {
@@ -62,14 +63,8 @@ describe('etapas e áreas', () => {
 })
 
 describe('compatibilidade', () => {
-  it('limiares de 80% e 50%', () => {
-    expect(nivelCompatibilidade(100)).toBe('alta')
-    expect(nivelCompatibilidade(80)).toBe('alta')
-    expect(nivelCompatibilidade(79.9)).toBe('parcial')
-    expect(nivelCompatibilidade(50)).toBe('parcial')
-    expect(nivelCompatibilidade(49)).toBe('baixa')
-    expect(nivelCompatibilidade(0)).toBe('baixa')
-    expect(nivelCompatibilidade(undefined)).toBe('baixa')
+  it('reexporta nivelCompatibilidade de lib/compatibilidade.js (implementação única)', () => {
+    expect(nivelCompatibilidade).toBe(nivelCompatibilidadeLib)
   })
 
   it('hex dos pins e rótulos', () => {

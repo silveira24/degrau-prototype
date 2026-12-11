@@ -18,6 +18,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.js'],
+    exclude: ['**/node_modules/**', '.claude/**', 'e2e/**', 'dist/**'],
     environment: 'node',
   },
 })

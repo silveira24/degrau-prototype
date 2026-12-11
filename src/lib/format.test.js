@@ -55,6 +55,7 @@ describe('formatadores numéricos', () => {
     expect(formatarMoeda(1200)).toBe('R$ 1.200')
     expect(formatarMoeda(950.6)).toBe('R$ 951')
     expect(formatarMoeda(null)).toBe('A combinar')
+    expect(formatarMoeda('Bolsa de R$ 1.000')).toBe('Bolsa de R$ 1.000')
   })
 
   it('percentual', () => {

@@ -184,14 +184,8 @@ export function infoCompatibilidade(nivel) {
   return COMPATIBILIDADES[nivel] ?? COMPATIBILIDADES.baixa
 }
 
-/** Percentual (0–100) → 'alta' (≥ 80) | 'parcial' (50–79) | 'baixa' (< 50). */
-export function nivelCompatibilidade(percentual) {
-  const p = Number(percentual)
-  if (!Number.isFinite(p)) return 'baixa'
-  if (p >= 80) return 'alta'
-  if (p >= 50) return 'parcial'
-  return 'baixa'
-}
+/** Limiares de compatibilidade: implementação única em lib/compatibilidade.js. */
+export { nivelCompatibilidade } from './compatibilidade.js'
 
 /** Requisito de vaga: atendido (cor Aprovada) ou falta (warning, nunca vermelho). */
 export const REQUISITOS = {

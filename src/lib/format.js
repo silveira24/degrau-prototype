@@ -66,8 +66,9 @@ export function formatarDistancia(km) {
   return `${numero(1).format(Number(km))} km`
 }
 
-/** 1200 → "R$ 1.200" (sem centavos) */
+/** 1200 → "R$ 1.200" (sem centavos); texto pronto ("Bolsa de R$ 1.000") passa como está */
 export function formatarMoeda(valor) {
+  if (typeof valor === 'string' && valor.trim() && Number.isNaN(Number(valor))) return valor.trim()
   if (valor == null || Number.isNaN(Number(valor))) return 'A combinar'
   return `R$ ${numero(0).format(Math.round(Number(valor)))}`
 }

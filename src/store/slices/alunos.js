@@ -1,7 +1,7 @@
 // Alunos de exemplo (E1 cria; E4 área, E7 vagas salvas e candidaturas, E9 histórico e bairro completam).
 // Toda escrita é imutável e vai para o localStorage pelo persist.
 
-export const PERIODO_ATUAL = '2026.2'
+import { PERIODO_ATUAL } from '@/data/seed'
 
 export const criarSliceAlunos = (set, get) => {
   /** Aplica `alterar(aluno)` ao aluno `alunoId` e grava o resultado. */

@@ -3,6 +3,7 @@ import { BookOpen } from 'lucide-react'
 import { AreaChip, CourseCard, EmptyState, PageHeader } from '@/components/common'
 import { useAlunoAtual, useStore } from '@/store'
 import { formatarPeriodo } from '@/lib/format'
+import { bairros } from '@/data/locais'
 
 const SITUACAO_HISTORICO = { aprovado: 'aprovada', reprovado: 'reprovada', andamento: 'andamento' }
 
@@ -13,7 +14,7 @@ export default function Perfil() {
 
   return (
     <>
-      <PageHeader titulo={aluno.nome} descricao={`${aluno.curso} · ${formatarPeriodo(aluno.periodo)} · bairro: ${aluno.bairro}`}>
+      <PageHeader titulo={aluno.nome} descricao={`${aluno.curso} · ${formatarPeriodo(aluno.periodo)} · ${bairros[aluno.bairro]?.nome ?? aluno.bairro}`}>
         {aluno.areaId && <AreaChip areaId={aluno.areaId} className="mt-1" />}
       </PageHeader>
       <section aria-labelledby="t-cursadas" className="flex flex-col gap-4">
@@ -23,7 +24,7 @@ export default function Perfil() {
         ) : (
           <ul className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
             {aluno.historico.map((h) => (
-              <li key={h.codigo}>
+              <li key={`${h.codigo}-${h.periodo}`}>
                 <CourseCard
                   codigo={h.codigo}
                   nome={componentes[h.codigo]?.nome ?? h.codigo}

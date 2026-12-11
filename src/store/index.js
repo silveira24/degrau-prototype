@@ -6,7 +6,7 @@ import { criarSliceCatalogo } from './slices/catalogo'
 import { criarSliceAlunos } from './slices/alunos'
 
 /** Incremente ao mudar o formato dos dados ou do seed: o persist descarta o que estiver salvo. */
-export const VERSAO_DADOS = 1
+export const VERSAO_DADOS = 2
 export const CHAVE_STORAGE = 'degrau-store'
 
 /** Parte salva no localStorage: sessão e alunos. O catálogo vem sempre do seed. */

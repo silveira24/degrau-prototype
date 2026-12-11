@@ -1,103 +1,104 @@
-// Placeholder do E1: o E8 substitui por resumo do aluno, próximo passo e vagas compatíveis.
-// Por enquanto mostra os componentes comuns do sistema, para conferência visual contra o DESIGN.md.
-import { Footprints, Route as IconeRota } from 'lucide-react'
-import {
-  AreaChip,
-  CompatBadge,
-  CourseCard,
-  EmptyState,
-  PageHeader,
-  ProgressBar,
-  StatCard,
-  StatusBadge,
-  VagaCard,
-} from '@/components/common'
-import { Button } from '@/components/ui/button'
+// Página provisória (E1 + E2): o E8 substitui pelo Início completo (próximo passo, vagas compatíveis perto, atalhos).
+// Por enquanto mostra, com os dados reais do E2, a área, o progresso na trilha e as vagas da área com a compatibilidade.
+import { useMemo } from 'react'
+import { BadgeCheck, Briefcase, Footprints, Route as IconeRota } from 'lucide-react'
+import { AreaChip, EmptyState, PageHeader, ProgressBar, StatCard, VagaCard } from '@/components/common'
 import { useAlunoAtual, useStore } from '@/store'
-import { nomeCurto } from '@/lib/format'
-
-const SITUACOES = ['aprovada', 'andamento', 'liberada', 'bloqueada', 'reprovada', 'recomendada']
+import { formatarCH, nomeCurto, plural } from '@/lib/format'
+import { progressoTrilha } from '@/lib/trilha'
+import { avaliarVaga } from '@/lib/compatibilidade'
+import { distanciaKm } from '@/lib/geo'
+import { bairros, posicaoDoBairro } from '@/data/locais'
 
 export default function Inicio() {
   const aluno = useAlunoAtual()
-  const vagas = useStore((s) => s.catalogo.vagas)
-  const componentes = useStore((s) => s.catalogo.componentes)
-  const exemplo = Object.values(componentes)[0] ?? { codigo: 'IMD0029', nome: 'ESTRUTURA DE DADOS BÁSICAS I', ch: 60 }
+  const catalogo = useStore((s) => s.catalogo)
+  const area = aluno?.areaId ? catalogo.areas[aluno.areaId] : null
+
+  const progresso = useMemo(() => progressoTrilha(aluno, aluno?.areaId, catalogo), [aluno, catalogo])
+
+  const vagasDaArea = useMemo(() => {
+    if (!aluno || !area) return []
+    const origem = posicaoDoBairro(aluno.bairro)
+    return catalogo.vagas
+      .filter((v) => v.areaId === area.id)
+      .map((vaga) => ({ vaga, compat: avaliarVaga(vaga, aluno, catalogo), km: distanciaKm(origem, vaga) }))
+      .sort((a, b) => b.compat.percentual - a.compat.percentual || a.km - b.km)
+  }, [aluno, area, catalogo])
+
+  if (!aluno) return null
+
+  const etapaAtual = area?.etapas.find((e) => e.id === progresso.etapaAtual)
+  const altas = vagasDaArea.filter((v) => v.compat.nivel === 'alta').length
+  const proximo = progresso.proximoPasso
 
   return (
     <>
       <PageHeader
-        titulo={`Olá, ${nomeCurto(aluno?.nome)}`}
-        descricao="Tela inicial em construção (E8). Abaixo, os componentes comuns do sistema."
-      />
+        titulo={`Olá, ${nomeCurto(aluno.nome)}`}
+        descricao="Resumo provisório da sua trilha e das vagas da sua área. A tela inicial completa chega no E8."
+      >
+        {area && <AreaChip areaId={area.id} className="mt-1" />}
+      </PageHeader>
 
-      <section aria-labelledby="t-indicadores" className="flex flex-col gap-4">
-        <h2 id="t-indicadores" className="text-h2">Indicadores</h2>
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard rotulo="Progresso da trilha" valor="53%" contexto="3 de 5 etapas" Icone={IconeRota}>
-            <ProgressBar
-              rotulo="Carga horária"
-              segmentos={[
-                { valor: 45, rotulo: 'Concluídas' },
-                { valor: 8, rotulo: 'Em andamento' },
-              ]}
-            />
-          </StatCard>
-          <StatCard rotulo="Disciplinas cursadas" valor={aluno?.historico.length ?? 0} contexto="no histórico" />
-          <StatCard rotulo="Vagas salvas" valor={aluno?.vagasSalvas.length ?? 0} contexto="de todas as áreas" />
-          <StatCard rotulo="Candidaturas" valor={aluno?.candidaturas.length ?? 0} contexto="registradas" />
-        </div>
-      </section>
+      {!area ? (
+        <EmptyState Icone={Footprints} titulo="Escolha uma área para ver sua trilha" />
+      ) : (
+        <>
+          <section aria-labelledby="t-indicadores" className="flex flex-col gap-4">
+            <h2 id="t-indicadores" className="sr-only">Indicadores</h2>
+            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <StatCard
+                rotulo="Progresso da trilha"
+                valor={`${progresso.percentual}%`}
+                contexto={`${progresso.etapasConcluidas} de ${progresso.totalEtapas} etapas · ${formatarCH(progresso.chCumprida)} de ${formatarCH(progresso.chTotal)}`}
+                Icone={IconeRota}
+              >
+                <ProgressBar valor={progresso.percentual} rotulo="Carga horária cumprida" />
+              </StatCard>
+              <StatCard
+                rotulo="Etapa atual"
+                valor={etapaAtual ? area.etapas.indexOf(etapaAtual) + 1 : '—'}
+                contexto={
+                  etapaAtual
+                    ? `${etapaAtual.titulo}${proximo.length ? ` · próximo passo: ${proximo.join(', ')}` : ''}`
+                    : 'Trilha concluída'
+                }
+                Icone={Footprints}
+              />
+              <StatCard
+                rotulo="Vagas com alta compatibilidade"
+                valor={altas}
+                contexto={`de ${plural(vagasDaArea.length, 'vaga')} em ${area.nome}`}
+                Icone={BadgeCheck}
+              />
+            </div>
+          </section>
 
-      <section aria-labelledby="t-selos" className="flex flex-col gap-4">
-        <h2 id="t-selos" className="text-h2">Selos</h2>
-        <div className="flex flex-wrap gap-2">
-          {SITUACOES.map((s) => (
-            <StatusBadge key={s} situacao={s} />
-          ))}
-          <StatusBadge situacao="aprovada" equivalencia="IMD0030" />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <CompatBadge atendidos={5} total={5} />
-          <CompatBadge atendidos={3} total={5} />
-          <CompatBadge atendidos={1} total={5} />
-          <AreaChip areaId="web" />
-          <AreaChip areaId="dados" />
-          <AreaChip areaId="seguranca" />
-        </div>
-      </section>
-
-      <section aria-labelledby="t-cartoes" className="flex flex-col gap-4">
-        <h2 id="t-cartoes" className="text-h2">Cartões</h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <CourseCard componente={exemplo} situacao="aprovada" areaId="web" nivel={1} natureza="obrigatoria" onClick={() => {}} />
-          <CourseCard codigo="IMD0029" nome="ESTRUTURA DE DADOS BÁSICAS I" ch={60} nivel={2} natureza="obrigatoria" situacao="recomendada" areaId="web" />
-          <CourseCard codigo="IMD0401" nome="BANCO DE DADOS" ch={60} situacao="bloqueada" compacto />
-          {vagas.slice(0, 1).map((v) => (
-            <VagaCard
-              key={v.id}
-              vaga={v}
-              compat={{ atendidos: [1, 2, 3], faltando: [{}, {}], percentual: 60, nivel: 'parcial' }}
-              distanciaKm={2.4}
-              bairroNome="Lagoa Nova"
-              salva
-              to={`/vagas/${v.id}`}
-            />
-          ))}
-          <VagaCard
-            vaga={{ id: 'exemplo', titulo: 'Júnior em Dados', empresa: 'Analítica Potiguar', areaId: 'dados', nivel: 'junior', modalidade: 'remoto', bairro: 'Tirol', remuneracao: 3500 }}
-            compat={{ atendidos: [1, 2, 3, 4], faltando: [], percentual: 100 }}
-            distanciaKm={5.1}
-          />
-        </div>
-      </section>
-
-      <EmptyState
-        Icone={Footprints}
-        titulo="Escolha uma área para ver sua trilha"
-        descricao="Exemplo de estado vazio, com uma frase curta e uma ação."
-        acao={<Button>Escolher área</Button>}
-      />
+          <section aria-labelledby="t-vagas" className="flex flex-col gap-4">
+            <h2 id="t-vagas" className="text-h2">Vagas de {area.nome}</h2>
+            {vagasDaArea.length === 0 ? (
+              <EmptyState Icone={Briefcase} titulo="Nenhuma vaga nesta área" />
+            ) : (
+              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {vagasDaArea.map(({ vaga, compat, km }) => (
+                  <li key={vaga.id}>
+                    <VagaCard
+                      vaga={vaga}
+                      compat={compat}
+                      distanciaKm={km}
+                      bairroNome={bairros[vaga.bairro]?.nome}
+                      salva={aluno.vagasSalvas.includes(vaga.id)}
+                      to={`/vagas/${vaga.id}`}
+                      className="h-full"
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
     </>
   )
 }
