@@ -119,11 +119,11 @@ As três telas obrigatórias (E4, E5 e E6) não entram na ordem de corte.
 
 ## Status da implementação
 
-Atualizado em 10/12/2026. Nenhum épico iniciado.
+Atualizado em 11/12/2026.
 
 | Épico | Status | Commit | Como foi verificado |
 | --- | --- | --- | --- |
-| E1 Fundação do app | A fazer | — | — |
+| E1 Fundação do app | Concluído | `feat: E1 fundação do app` | build ok; Vitest 20/20; Playwright e1.spec.js 11/11 (rotas protegidas, persistência após reload, restaurar dados, troca de perfil, axe, gaveta no celular); capturas conferidas contra o DESIGN.md; revisão de código aplicada |
 | E2 Dados mockados | A fazer | — | — |
 | E3 Acesso e perfis | A fazer | — | — |
 | E4 Escolha de área | A fazer | — | — |

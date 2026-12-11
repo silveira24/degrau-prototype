@@ -58,7 +58,8 @@ Os alunos são fictícios, inspirados nos perfis das entrevistas, sem dados de n
 | `npm run dev` | Servidor de desenvolvimento (porta 5173) |
 | `npm run build` | Build de produção em `dist/` |
 | `npm run preview` | Serve a build de `dist/` (porta 4173) |
-| `npm run test:e2e` | Suíte Playwright inteira contra o servidor de desenvolvimento |
+| `npm test` | Testes unitários de `src/lib/` com Vitest (`src/lib/*.test.js`) |
+| `npm run test:e2e` | Suíte Playwright inteira contra o servidor de desenvolvimento (porta em `PORT`, padrão 5199) |
 | `npm run test:roteiro` | Roteiro de demonstração contra a build de produção |
 
 ## Testes
@@ -67,7 +68,8 @@ Os testes ficam em `e2e/`, um arquivo por épico (`e1.spec.js` … `e10.spec.js`
 
 ```bash
 npx playwright install chromium   # na primeira vez
-npm run test:e2e
+npm test                          # unitários (Vitest)
+npm run test:e2e                  # ou PORT=5181 npx playwright test, para rodar em outra porta
 npm run test:roteiro
 ```
 

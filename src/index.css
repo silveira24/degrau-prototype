@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
+
+/* Tokens de docs/DESIGN.md §7 (identidade do IMD) */
+:root {
+  --radius: 0.625rem;
+
+  --background: #FCFCFC;
+  --foreground: #343536;
+  --card: #FFFFFF;
+  --card-foreground: #343536;
+  --popover: #FFFFFF;
+  --popover-foreground: #343536;
+  --primary: #034EA2;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E3EEFA;
+  --secondary-foreground: #034EA2;
+  --muted: #EFEFEF;
+  --muted-foreground: #6D6E70;
+  --accent: #E3EEFA;
+  --accent-foreground: #034EA2;
+  --destructive: #CF2E29;
+  --border: #DFDFDF;
+  --input: #DFDFDF;
+  --ring: #255897;
+
+  --imd-blue: #034EA2;
+  --imd-blue-dark: #255897;
+  --imd-blue-mid: #1A6EA7;
+  --imd-blue-light: #45A3E2;
+  --imd-cyan: #00A1E4;
+  --imd-blue-50: #E3EEFA;
+  --line: #95989A;
+  --panel: #F2F2F2;
+  --night: #091620;
+  --surface: #FFFFFF;
+  --subtle: #EFEFEF;
+
+  --status-aprovada: #1B7A5F;   --status-aprovada-bg: #E6F4EF;   --status-aprovada-border: #229272;
+  --status-andamento: #FFFFFF;  --status-andamento-bg: #034EA2;  --status-andamento-border: #034EA2;
+  --status-liberada: #00699A;   --status-liberada-bg: #E5F6FD;   --status-liberada-border: #00A1E4;
+  --status-bloqueada: #5A5B5D;  --status-bloqueada-bg: #EFEFEF;  --status-bloqueada-border: #95989A;
+  --status-reprovada: #A8231F;  --status-reprovada-bg: #FBE9E8;  --status-reprovada-border: #CF2E29;
+  --status-recomendada: #7A5600; --status-recomendada-bg: #FFF5D6; --status-recomendada-border: #7A5600;
+
+  --area-web: #2E3192;       --area-web-bg: #EBEBF7;
+  --area-dados: #6B6516;     --area-dados-bg: #F5F4DC;  --area-dados-marker: #AFA625;
+  --area-seguranca: #7F406D; --area-seguranca-bg: #F6EAF2;
+
+  --compat-alta: #1B7A5F;    --compat-alta-bg: #E6F4EF;    --compat-alta-border: #229272;
+  --compat-parcial: #9A4A16; --compat-parcial-bg: #FBEEE5; --compat-parcial-border: #C26222;
+  --compat-baixa: #5A5B5D;   --compat-baixa-bg: #EFEFEF;   --compat-baixa-border: #95989A;
+
+  --success: #1B7A5F; --success-bg: #E6F4EF;
+  --warning: #9A4A16; --warning-bg: #FBEEE5;
+  --info: #034EA2;    --info-bg: #E3EEFA;
+}
+
+@theme inline {
+  --font-sans: "Hind", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-imd-blue: var(--imd-blue);
+  --color-imd-blue-dark: var(--imd-blue-dark);
+  --color-imd-blue-mid: var(--imd-blue-mid);
+  --color-imd-blue-light: var(--imd-blue-light);
+  --color-imd-cyan: var(--imd-cyan);
+  --color-imd-blue-50: var(--imd-blue-50);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-night: var(--night);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+
+  --color-status-aprovada: var(--status-aprovada);
+  --color-status-aprovada-bg: var(--status-aprovada-bg);
+  --color-status-aprovada-border: var(--status-aprovada-border);
+  --color-status-andamento: var(--status-andamento);
+  --color-status-andamento-bg: var(--status-andamento-bg);
+  --color-status-andamento-border: var(--status-andamento-border);
+  --color-status-liberada: var(--status-liberada);
+  --color-status-liberada-bg: var(--status-liberada-bg);
+  --color-status-liberada-border: var(--status-liberada-border);
+  --color-status-bloqueada: var(--status-bloqueada);
+  --color-status-bloqueada-bg: var(--status-bloqueada-bg);
+  --color-status-bloqueada-border: var(--status-bloqueada-border);
+  --color-status-reprovada: var(--status-reprovada);
+  --color-status-reprovada-bg: var(--status-reprovada-bg);
+  --color-status-reprovada-border: var(--status-reprovada-border);
+  --color-status-recomendada: var(--status-recomendada);
+  --color-status-recomendada-bg: var(--status-recomendada-bg);
+  --color-status-recomendada-border: var(--status-recomendada-border);
+
+  --color-area-web: var(--area-web);
+  --color-area-web-bg: var(--area-web-bg);
+  --color-area-dados: var(--area-dados);
+  --color-area-dados-bg: var(--area-dados-bg);
+  --color-area-dados-marker: var(--area-dados-marker);
+  --color-area-seguranca: var(--area-seguranca);
+  --color-area-seguranca-bg: var(--area-seguranca-bg);
+
+  --color-compat-alta: var(--compat-alta);
+  --color-compat-alta-bg: var(--compat-alta-bg);
+  --color-compat-alta-border: var(--compat-alta-border);
+  --color-compat-parcial: var(--compat-parcial);
+  --color-compat-parcial-bg: var(--compat-parcial-bg);
+  --color-compat-parcial-border: var(--compat-parcial-border);
+  --color-compat-baixa: var(--compat-baixa);
+  --color-compat-baixa-bg: var(--compat-baixa-bg);
+  --color-compat-baixa-border: var(--compat-baixa-border);
+
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-size: 15px; line-height: 24px; }
+}
+
+/* Escala tipográfica do DESIGN.md §3 */
+@utility text-display { font-size: 36px; line-height: 40px; font-weight: 700; }
+@utility text-h1 { font-size: 28px; line-height: 34px; font-weight: 700; }
+@utility text-h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
+@utility text-h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+@utility text-body { font-size: 15px; line-height: 24px; }
+@utility text-small { font-size: 13px; line-height: 20px; }
+
+@utility bg-imd-gradient {
+  background-image: linear-gradient(180deg, #034EA2 0%, #0350A4 42%, #0357A9 59%, #0264B3 73%, #0276C1 84%, #018CD4 93%, #00A1E4 100%);
+}
+
+/* Anel de foco do DESIGN.md §6: ring-2 #255897 com offset 2 */
+@utility foco {
+  outline: none;
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--imd-blue-dark);
+  }
+}
