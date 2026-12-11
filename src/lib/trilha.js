@@ -1,5 +1,5 @@
 // Situação das disciplinas e etapas da trilha e progresso do aluno.
-import { avaliarExpressao, cumpreCodigo } from './requisitos.js'
+import { avaliarExpressao, cumpreCodigo, folhas } from './requisitos.js'
 
 export function aprovadasDoAluno(aluno) {
   return new Set(
@@ -22,7 +22,8 @@ export function ultimaSituacao(codigo, aluno) {
   return ultimaEntrada(codigo, aluno)?.situacao ?? null
 }
 
-function emAndamentoDoAluno(aluno) {
+// Códigos cuja última situação no histórico é 'andamento'.
+export function emAndamentoDoAluno(aluno) {
   const codigos = new Set((aluno?.historico || []).map((h) => h.codigo))
   return new Set([...codigos].filter((c) => ultimaSituacao(c, aluno) === 'andamento'))
 }
@@ -165,4 +166,58 @@ export function progressoTrilha(aluno, areaId, catalogo) {
     etapaAtual: indiceAtual >= 0 ? area.etapas[indiceAtual].id : null,
     proximoPasso,
   }
+}
+
+/**
+ * Código(s) aprovado(s) que cumprem `codigo` por equivalência, para a legenda "por equivalência (…)".
+ * null se foi aprovado na própria disciplina ou ainda não a cumpriu. Equivalências com combinação E
+ * ("IMD0001 e IMD0002") viram os códigos aprovados que, juntos, satisfazem a expressão.
+ */
+export function equivalenciaUsada(codigo, aprovadas, componentes) {
+  if (aprovadas.has(codigo) || !cumpreCodigo(codigo, aprovadas, componentes)) return null
+  // equivalente único, em qualquer sentido
+  const unico = [...aprovadas].find((outro) => cumpreCodigo(codigo, new Set([outro]), componentes))
+  if (unico) return unico
+  // combinação E: os códigos aprovados da expressão de equivalências que bastam para satisfazê-la
+  const expr = componentes[codigo]?.equivalencias
+  const usados = folhas(expr).filter((c) => aprovadas.has(c))
+  if (usados.length && avaliarExpressao(expr, new Set(usados), componentes)) {
+    const minimos = usados.filter((c) => !avaliarExpressao(expr, new Set(usados.filter((u) => u !== c)), componentes))
+    return (minimos.length ? minimos : usados).join(' e ')
+  }
+  return 'equivalente'
+}
+
+/**
+ * Etapas da área com a situação de cada disciplina para o aluno (contexto e próximo passo
+ * calculados uma vez só): [{ ...etapa, numero, estado, disciplinas: [{ codigo, componente,
+ * situacao, equivalencia, nivel }], cursadas }].
+ */
+export function etapasComSituacao(area, aluno, catalogo) {
+  const ctx = contexto(aluno, catalogo)
+  const proximo = new Set(calcularProximoPasso(area, aluno, ctx))
+  const indiceAtual = indiceEtapaAtual(area, aluno, ctx)
+  const niveis = Object.fromEntries((catalogo?.matrizes?.geral?.componentes ?? []).map((c) => [c.codigo, c]))
+  const situacao = (codigo) => {
+    const base = situacaoBase(codigo, aluno, ctx.componentes, ctx.aprovadas, ctx.andamento)
+    if (base === 'aprovada' || base === 'andamento') return base
+    return proximo.has(codigo) ? 'recomendada' : base
+  }
+  return area.etapas.map((etapa, indice) => {
+    const disciplinas = etapa.disciplinas.map((codigo) => ({
+      codigo,
+      componente: ctx.componentes[codigo] ?? { codigo, nome: codigo, ch: 0 },
+      situacao: situacao(codigo),
+      equivalencia: equivalenciaUsada(codigo, ctx.aprovadas, ctx.componentes),
+      nivel: niveis[codigo]?.nivel,
+    }))
+    const concluida = disciplinas.every((d) => d.situacao === 'aprovada')
+    return {
+      ...etapa,
+      numero: indice + 1,
+      estado: concluida ? 'concluida' : indice === indiceAtual ? 'atual' : 'futura',
+      disciplinas,
+      cursadas: disciplinas.filter((d) => d.situacao === 'aprovada').length,
+    }
+  })
 }

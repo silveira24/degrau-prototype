@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cumpreCodigo, avaliarExpressao, codigosFaltantes, descreverFaltantes } from './requisitos.js'
+import { cumpreCodigo, avaliarExpressao, codigosFaltantes, descreverFaltantes, folhas } from './requisitos.js'
 import { criarEstadoInicial } from '../data/seed.js'
 
 const comp = (codigo, extra = {}) => ({ codigo, nome: codigo, ch: 60, preRequisitos: null, coRequisitos: null, equivalencias: null, ...extra })
@@ -101,5 +101,13 @@ describe('codigosFaltantes e descreverFaltantes', () => {
     expect(descreverFaltantes(codigosFaltantes(pre, set('IMD1002'), reais))).toBe(
       'Falta cursar IMD0024 ou equivalente',
     )
+  })
+})
+
+describe('folhas', () => {
+  it('lista os códigos de uma expressão sem repetir', () => {
+    expect(folhas(null)).toEqual([])
+    expect(folhas('A')).toEqual(['A'])
+    expect(folhas({ op: 'OU', args: ['A', { op: 'E', args: ['B', 'A'] }] })).toEqual(['A', 'B'])
   })
 })

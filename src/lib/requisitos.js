@@ -61,6 +61,13 @@ export function avaliarExpressao(expr, aprovadasSet, componentes = {}) {
   return expr.args.some((a) => avaliarExpressao(a, aprovadasSet, componentes))
 }
 
+/** Todos os códigos citados numa expressão E/OU, sem repetição. */
+export function folhas(expr) {
+  if (!expr) return []
+  if (typeof expr === 'string') return [expr]
+  return [...new Set(expr.args.flatMap(folhas))]
+}
+
 const LIMITE_ALTERNATIVAS = 64
 
 function minimizar(grupos) {

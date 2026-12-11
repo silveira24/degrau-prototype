@@ -99,7 +99,7 @@ Sem sessão → `/login`. Aluno sem área escolhida → `/area` (exceto `/perfil
 
 ## Situações e compatibilidade (chaves usadas em todo o app)
 
-- **Disciplina na trilha:** `'aprovada' | 'andamento' | 'liberada' | 'bloqueada' | 'reprovada' | 'recomendada'`, conforme DESIGN.md §2. `recomendada` é o próximo passo sugerido: liberada e na etapa atual.
+- **Disciplina na trilha:** `'aprovada' | 'andamento' | 'liberada' | 'bloqueada' | 'reprovada' | 'recomendada'`, conforme DESIGN.md §2. `recomendada` é o próximo passo sugerido (`proximoPasso` de `progressoTrilha`), pensando no próximo semestre: disciplinas ainda não cursadas da etapa atual cujos pré-requisitos e co-requisitos estão cumpridos contando as disciplinas em andamento como concluídas; se a etapa atual não tiver nenhuma, as da etapa seguinte (nunca além); se ainda assim não houver, as reprovadas dessas etapas que podem ser refeitas.
 - **Etapa:** `'concluida' | 'atual' | 'futura'`.
 - **Compatibilidade com a vaga:** `'alta' | 'parcial' | 'baixa'` (≥ 80%, 50 a 79%, < 50% dos requisitos atendidos).
 
