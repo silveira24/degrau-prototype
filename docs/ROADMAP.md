@@ -126,7 +126,7 @@ Atualizado em 11/12/2026.
 | E1 Fundação do app | Concluído | `feat: E1 fundação do app` | build ok; Vitest 20/20; Playwright e1.spec.js 11/11 (rotas protegidas, persistência após reload, restaurar dados, troca de perfil, axe, gaveta no celular); capturas conferidas contra o DESIGN.md; revisão de código aplicada |
 | E2 Dados mockados | Concluído | `feat: E2 dados mockados e lógica de lib` | Vitest 70/70 (expressões E/OU, equivalências nos dois sentidos, situações, próximo passo, compatibilidade, distância, coerência dos históricos); Playwright e2.spec.js 4/4 (Ana vai para a área, Bruno 55% web, Carla 91% dados com vagas de alta compatibilidade); revisão de código aplicada |
 | E3 Acesso e perfis | Concluído | `feat: E3 acesso e perfis` | build ok; Vitest 70/70; Playwright 20/20 (e3.spec.js: entrar como cada aluno, entrada institucional encenada, troca de perfil pelo cabeçalho sem perder dados, sair, aluno sem área vai para a escolha de área, axe); capturas desktop e celular conferidas; revisão de código aplicada |
-| E4 Escolha de área | A fazer | — | — |
+| E4 Escolha de área | Concluído | `feat: E4 escolha de área` | build ok; Vitest 70/70; Playwright 25/25 com E1–E4 (e4.spec.js: cartões com disciplinas, cursadas e vagas por área, primeira escolha, troca com aviso mudando trilha e Início, persistência, troca de perfil na página, celular sem rolagem horizontal, axe); revisão de código aplicada |
 | E5 Trilha de conhecimento | A fazer | — | — |
 | E6 Mapa de vagas | A fazer | — | — |
 | E7 Detalhe da vaga | A fazer | — | — |

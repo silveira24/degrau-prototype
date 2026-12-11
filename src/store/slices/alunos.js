@@ -22,8 +22,13 @@ export const criarSliceAlunos = (set, get) => {
     // escrita genérica
     atualizarAluno: (alunoId, dados) => atualizar(alunoId, () => dados),
 
-    // área (E4)
-    definirArea: (alunoId, areaId) => atualizar(alunoId, () => ({ areaId: areaId ?? null })),
+    // área (E4): null volta ao estado "sem área"; ids que não existem no catálogo são ignorados.
+    // Trocar de área não mexe no histórico: o que já foi cursado continua valendo.
+    definirArea: (alunoId, areaId) => {
+      if (areaId != null && !get().catalogo?.areas?.[areaId]) return false
+      atualizar(alunoId, () => ({ areaId: areaId ?? null }))
+      return true
+    },
 
     // bairro (E9)
     definirBairro: (alunoId, bairro) => atualizar(alunoId, () => ({ bairro })),
