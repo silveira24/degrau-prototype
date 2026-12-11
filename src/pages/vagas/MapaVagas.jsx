@@ -1,5 +1,5 @@
 // Mapa de Natal (Leaflet + OpenStreetMap) com o pin do aluno, o raio de busca e os pins das vagas.
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -15,9 +15,18 @@ const URL_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const ATRIBUICAO = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 const COR_RAIO = '#45A3E2' // imd-blue-light: só preenchimento e decoração
 
+const movimentoReduzido = () =>
+  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+
 /**
- * Nomeia o mapa para leitores de tela e recalcula o tamanho quando o contêiner muda
- * (alternância mapa/lista no celular, redimensionamento).
+ * Nomeia o mapa para leitores de tela, recalcula o tamanho quando o contêiner muda
+ * (alternância mapa/lista no celular, redimensionamento) e controla as animações:
+ * - o auto-pan do resumo (ao selecionar uma vaga) acontece de uma vez, sem animação: o mapa chega
+ *   à posição final junto com a seleção, e um clique logo depois não acerta um pin ainda em movimento;
+ * - `data-em-movimento` no contêiner marca pan/zoom em andamento (os testes esperam o mapa parar);
+ * - ao desmontar (troca de perfil, saída da página) termina a animação de zoom antes do map.remove()
+ *   do MapContainer: o Leaflet conclui o zoom num setTimeout e, com os panes já removidos, quebrava
+ *   em `_leaflet_pos`.
  */
 function ConfigurarMapa() {
   const map = useMap()
@@ -27,14 +36,48 @@ function ConfigurarMapa() {
     el.setAttribute('aria-label', 'Mapa de vagas em Natal. Todas as vagas do mapa também estão na lista.')
     const obs = new ResizeObserver(() => map.invalidateSize())
     obs.observe(el)
-    return () => obs.disconnect()
+
+    const inicio = () => el.setAttribute('data-em-movimento', '')
+    const fim = () => el.removeAttribute('data-em-movimento')
+    map.on('movestart zoomstart', inicio)
+    map.on('moveend', fim)
+
+    let autoPan = false
+    const marcarAutoPan = () => {
+      autoPan = true
+    }
+    map.on('autopanstart', marcarAutoPan)
+    const panByOriginal = map.panBy
+    map.panBy = function panBy(offset, opcoes) {
+      const instantaneo = autoPan
+      autoPan = false
+      return panByOriginal.call(this, offset, instantaneo ? { ...opcoes, animate: false } : opcoes)
+    }
+
+    return () => {
+      obs.disconnect()
+      map.off('movestart zoomstart', inicio)
+      map.off('moveend', fim)
+      map.off('autopanstart', marcarAutoPan)
+      map.panBy = panByOriginal
+    }
   }, [map])
+  // useLayoutEffect: a limpeza roda antes dos efeitos passivos, portanto antes do map.remove() do MapContainer
+  useLayoutEffect(
+    () => () => {
+      map.stop()
+      if (map._animatingZoom) map._onZoomTransitionEnd() // API interna do Leaflet 1.9
+    },
+    [map],
+  )
   return null
 }
 
 /**
  * Enquadra o aluno, as vagas mostradas e o círculo do raio sempre que o resultado dos filtros muda.
  * Com o mapa escondido (aba Lista no celular), espera ele aparecer para calcular com o tamanho certo.
+ * O primeiro enquadramento (e todos, com prefers-reduced-motion) é instantâneo: o mapa já abre na
+ * posição final, sem um zoom animado em andamento quando o aluno (ou o teste) clica num pin.
  */
 function Enquadrar({ origem, raioKm, itens, mapaVisivel }) {
   const map = useMap()
@@ -42,6 +85,7 @@ function Enquadrar({ origem, raioKm, itens, mapaVisivel }) {
   const chave = `${origem.lat},${origem.lng}|${raioKm}|${itens.map((i) => i.vaga.id).join(',')}`
   useEffect(() => {
     if (!mapaVisivel || enquadrado.current === chave) return
+    const animar = enquadrado.current != null && !movimentoReduzido()
     enquadrado.current = chave
     map.invalidateSize()
     const pontos = [[origem.lat, origem.lng], ...itens.map(({ vaga }) => [vaga.lat, vaga.lng])]
@@ -52,11 +96,11 @@ function Enquadrar({ origem, raioKm, itens, mapaVisivel }) {
       pontos.push([origem.lat - dLat, origem.lng - dLng], [origem.lat + dLat, origem.lng + dLng])
     }
     if (pontos.length === 1) {
-      map.setView(pontos[0], CENTRO_MAPA.zoom + 1)
+      map.setView(pontos[0], CENTRO_MAPA.zoom + 1, { animate: animar })
       return
     }
     // folga para o rótulo embaixo dos pins e para a legenda no canto superior direito
-    map.fitBounds(pontos, { paddingTopLeft: [48, 56], paddingBottomRight: [128, 40], maxZoom: 15 })
+    map.fitBounds(pontos, { paddingTopLeft: [48, 56], paddingBottomRight: [128, 40], maxZoom: 15, animate: animar })
   }, [map, chave, mapaVisivel]) // pontos e raio já estão na chave
   return null
 }
@@ -71,7 +115,8 @@ function PinAluno({ origem }) {
     el.setAttribute('aria-label', rotulo)
     el.dataset.pinAluno = ''
   }, [rotulo])
-  return <Marker ref={ref} position={[origem.lat, origem.lng]} icon={iconeAluno} interactive={false} keyboard={false} zIndexOffset={-500} />
+  const posicao = useMemo(() => [origem.lat, origem.lng], [origem.lat, origem.lng])
+  return <Marker ref={ref} position={posicao} icon={iconeAluno} interactive={false} keyboard={false} zIndexOffset={-500} />
 }
 
 function ResumoPopup({ item }) {
@@ -104,6 +149,9 @@ function PinVaga({ item, selecionada, mapaVisivel, selecionadaRef, onSelecionar 
   const { vaga, compat } = item
   const icone = iconeVaga(vaga.areaId, compat.nivel)
   const rotulo = rotuloPin(item)
+  // identidade estável: o react-leaflet chama setLatLng a cada posição nova, e com o resumo aberto isso
+  // reposiciona o popup e refaz o auto-pan (interrompendo o anterior) a cada render
+  const posicao = useMemo(() => [vaga.lat, vaga.lng], [vaga.lat, vaga.lng])
 
   // aria-label, marcação para os testes e estado de seleção no elemento do pin
   useEffect(() => {
@@ -171,14 +219,25 @@ function PinVaga({ item, selecionada, mapaVisivel, selecionadaRef, onSelecionar 
     const popupEl = ref.current?.getPopup()?.getElement()
     if (popupEl?.contains(document.activeElement)) ref.current?.getElement()?.focus()
   }
+  // handlers com identidade estável (lendo a versão atual por ref): o react-leaflet não tira e recoloca
+  // os ouvintes do marcador a cada render
+  const handlersRef = useRef(null)
+  handlersRef.current = { aoAbrir, aoFechar }
+  const eventHandlers = useMemo(
+    () => ({
+      popupopen: (e) => handlersRef.current.aoAbrir(e),
+      popupclose: (e) => handlersRef.current.aoFechar(e),
+    }),
+    [],
+  )
 
   return (
     <Marker
       ref={ref}
-      position={[vaga.lat, vaga.lng]}
+      position={posicao}
       icon={icone}
       zIndexOffset={selecionada ? 1000 : 0}
-      eventHandlers={{ popupopen: aoAbrir, popupclose: aoFechar }}
+      eventHandlers={eventHandlers}
     >
       <Popup maxWidth={280} minWidth={240} autoPanPadding={[24, 24]}>
         <ResumoPopup item={item} />
@@ -224,6 +283,7 @@ export function MapaVagas({ itens, origem, raioKm, selecionadaId, onSelecionar, 
   // (o Leaflet fecha o resumo anterior ao abrir o novo) só limpa a seleção se ela ainda for daquela vaga
   const selecionadaRef = useRef(selecionadaId)
   selecionadaRef.current = selecionadaId
+  const [reduzir] = useState(movimentoReduzido)
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
@@ -232,6 +292,10 @@ export function MapaVagas({ itens, origem, raioKm, selecionadaId, onSelecionar, 
           center={[CENTRO_MAPA.lat, CENTRO_MAPA.lng]}
           zoom={CENTRO_MAPA.zoom}
           zoomSnap={0.5}
+          // com prefers-reduced-motion, zoom e fade sem animação (lido ao criar o mapa)
+          zoomAnimation={!reduzir}
+          markerZoomAnimation={!reduzir}
+          fadeAnimation={!reduzir}
           className="h-full w-full"
         >
           <TileLayer url={URL_TILES} attribution={ATRIBUICAO} />

@@ -45,11 +45,39 @@ async function totalDaArea(page, areaId) {
 
 const escapar = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/**
+ * Espera o mapa parar (sem pan/zoom em andamento: o MapaVagas marca `data-em-movimento` no contêiner).
+ * Clicar num pin durante uma animação acerta o lugar errado: o clique cai no mapa, que fecha o resumo.
+ */
+async function esperarMapaParado(page) {
+  await expect(page.locator('.leaflet-container')).not.toHaveAttribute('data-em-movimento')
+  await expect(page.locator('.leaflet-map-pane')).not.toHaveClass(/leaflet-zoom-anim/)
+}
+
+/**
+ * Clica no pin como uma pessoa faria: só depois de ele estar dentro da área visível do mapa e com o mapa parado.
+ * O resumo aberto de outra vaga desloca o mapa (auto-pan) e pode deixar o pin fora da área recortada do
+ * contêiner; aí o Playwright rola o contêiner até o pin, o Leaflet desfaz essa rolagem (evento scroll) e o
+ * clique cai no mapa, que fecha o resumo sem selecionar nada. Focar o pin faz o Leaflet trazê-lo para
+ * dentro do mapa (autoPanOnFocus).
+ */
+async function clicarNoPin(page, id, { selecionado = true } = {}) {
+  await esperarMapaParado(page)
+  await pin(page, id).focus()
+  await esperarMapaParado(page)
+  await expect(pin(page, id)).toBeInViewport({ ratio: 1 })
+  await pin(page, id).click()
+  await expect(pin(page, id)).toHaveAttribute('aria-pressed', String(selecionado))
+  await esperarMapaParado(page)
+}
+
 async function abrirMapa(page, aluno = 'bruno') {
   await entrarComo(page, aluno, '/vagas')
   await expect(page.getByTestId('titulo-pagina')).toHaveText('Mapa de vagas')
   await expect(page.locator('.leaflet-container')).toHaveCount(1)
   await expect(contagem(page)).toBeVisible()
+  await expect(pins(page).first()).toBeAttached()
+  await esperarMapaParado(page)
 }
 
 test('Bruno vê as vagas da área dele no mapa e na lista, ordenadas por compatibilidade e distância', async ({ page }) => {
@@ -180,8 +208,7 @@ test('padrão pela área: aluno sem área vê todas; Carla vê só Dados a parti
 
 test('clicar no pin destaca o cartão e abre o resumo; "Ver detalhes" leva à vaga', async ({ page }) => {
   await abrirMapa(page)
-  await pin(page, 'v03').click()
-  await expect(pin(page, 'v03')).toHaveAttribute('aria-pressed', 'true')
+  await clicarNoPin(page, 'v03')
   await expect(pin(page, 'v03')).toHaveClass(/pin-selecionado/)
   await expect(cartao(page, 'v03')).toHaveAttribute('aria-expanded', 'true')
   await expect(cartao(page, 'v03')).toHaveClass(/bg-imd-blue-50/)
@@ -198,7 +225,7 @@ test('clicar no pin destaca o cartão e abre o resumo; "Ver detalhes" leva à va
   await capturar(page, 'e6-pin-selecionado', { viewport: DESKTOP, fullPage: false })
 
   // outro pin troca a seleção
-  await pin(page, 'v04').click()
+  await clicarNoPin(page, 'v04')
   await expect(pin(page, 'v03')).toHaveAttribute('aria-pressed', 'false')
   await expect(cartao(page, 'v04')).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('[data-selecionada]')).toHaveCount(1)
@@ -256,7 +283,7 @@ test('celular: lista aberta por padrão e alternância entre lista e mapa', asyn
   await expect(page.locator('.leaflet-container')).toBeVisible()
   await expect(cartoes(page).first()).toBeHidden()
   await expect(pins(page)).toHaveCount(web)
-  await pin(page, 'v02').click()
+  await clicarNoPin(page, 'v02')
   await expect(page.locator('.leaflet-popup')).toContainText((await vagaDaStore(page, 'v02')).titulo)
   await capturar(page, 'e6-celular-mapa', { viewport: CELULAR, fullPage: false })
 
@@ -287,27 +314,27 @@ test('acessibilidade básica (axe) no mapa com uma vaga selecionada', async ({ p
 test('segundo clique no pin aberto fecha o resumo e tira o destaque do cartão', async ({ page }) => {
   await abrirMapa(page)
   const popup = page.locator('.leaflet-popup')
-  await pin(page, 'v04').click()
+  await clicarNoPin(page, 'v04')
   await expect(popup).toHaveCount(1)
   await expect(cartao(page, 'v04')).toHaveAttribute('aria-expanded', 'true')
 
-  await pin(page, 'v04').click()
+  await clicarNoPin(page, 'v04', { selecionado: false })
   await expect(popup).toHaveCount(0)
-  await expect(pin(page, 'v04')).toHaveAttribute('aria-pressed', 'false')
   await expect(cartao(page, 'v04')).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('[data-selecionada]')).toHaveCount(0)
 
   // e um terceiro clique abre de novo, em sincronia
-  await pin(page, 'v04').click()
+  await clicarNoPin(page, 'v04')
   await expect(popup).toHaveCount(1)
-  await expect(pin(page, 'v04')).toHaveAttribute('aria-pressed', 'true')
   await expect(cartao(page, 'v04')).toHaveAttribute('aria-expanded', 'true')
 })
 
 test('teclado no pin: Enter abre o resumo com foco em "Ver detalhes"; Esc fecha e devolve o foco ao pin', async ({ page }) => {
   await abrirMapa(page)
   const popup = page.locator('.leaflet-popup')
+  // focar o pin pode fazer o Leaflet trazê-lo para dentro do mapa (autoPanOnFocus): espera parar
   await pin(page, 'v04').focus()
+  await esperarMapaParado(page)
   await page.keyboard.press('Enter')
   await expect(popup).toHaveCount(1)
   await expect(cartao(page, 'v04')).toHaveAttribute('aria-expanded', 'true')
@@ -320,9 +347,11 @@ test('teclado no pin: Enter abre o resumo com foco em "Ver detalhes"; Esc fecha 
   await expect(cartao(page, 'v04')).toHaveAttribute('aria-expanded', 'false')
 
   // Esc com o foco no pin
+  await esperarMapaParado(page)
   await page.keyboard.press('Enter')
   await expect(popup).toHaveCount(1)
   await pin(page, 'v04').focus()
+  await esperarMapaParado(page)
   await page.keyboard.press('Escape')
   await expect(popup).toHaveCount(0)
   await expect(pin(page, 'v04')).toBeFocused()
